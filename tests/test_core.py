@@ -71,7 +71,7 @@ async def test_spool_is_capped_and_keeps_old_evidence(tmp_path):
     assert len(files) == 2
     assert all(f.stat().st_size <= 1000 for f in files)
     assert sink.dropped > 0
-    lines = (tmp_path / "events-0000000001.jsonl").read_text().splitlines()
+    lines = files[0].read_text().splitlines()
     assert json.loads(lines[0])["event_id"] == first.event_id
 
 

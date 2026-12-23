@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import time
 from pathlib import Path
 
 from .events import Event
@@ -26,6 +27,7 @@ class SpoolSink:
         self._queue: asyncio.Queue[str] = asyncio.Queue(queue_size)
         self._task: asyncio.Task[None] | None = None
         self.dropped = 0
+        self._last_stamp = 0
 
     def start(self) -> None:
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o750)
@@ -57,6 +59,13 @@ class SpoolSink:
             finally:
                 self._queue.task_done()
 
+    def _rotate(self) -> None:
+        self._last_stamp = max(time.time_ns(), self._last_stamp + 1)
+        try:
+            self.active.rename(self.directory / f"events-{self._last_stamp:020d}.jsonl")
+        except OSError:  # e.g. open in another process on Windows: retry on a later write
+            log.warning("spool_rotation_deferred")
+
     def _write(self, data: bytes) -> None:
         size = self.active.stat().st_size if self.active.exists() else 0
         if size and size + len(data) > self._max_bytes:
@@ -64,8 +73,7 @@ class SpoolSink:
             if len(rotated) >= self._max_files - 1:
                 self.dropped += 1
                 return
-            numbers = [int(p.stem.split("-")[1]) for p in rotated]
-            self.active.rename(self.directory / f"events-{max(numbers, default=0) + 1:010d}.jsonl")
+            self._rotate()
         flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
         with os.fdopen(os.open(self.active, flags, 0o640), "ab") as handle:
             handle.write(data)

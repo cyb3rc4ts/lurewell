@@ -1,0 +1,73 @@
+# Default detection rules. Copy this file, edit it and point HP_RULES_FILE at the copy.
+# Counts are per source address (IPv6 sources are grouped by /64).
+
+[[rules]]
+id = "auth-bruteforce"
+description = "Repeated authentication attempts"
+severity = "high"
+event = "auth.attempt"
+threshold = 5
+window_seconds = 60
+
+[[rules]]
+id = "connection-burst"
+description = "Many connections in a short time"
+severity = "medium"
+event = "connection.opened"
+threshold = 20
+window_seconds = 60
+
+[[rules]]
+id = "path-scan"
+description = "Many different paths requested (automated scanning)"
+severity = "medium"
+event = "http.request"
+distinct = "path"
+threshold = 10
+window_seconds = 60
+
+[[rules]]
+id = "multi-service-probe"
+description = "Several services probed by one source"
+severity = "medium"
+event = "connection.opened"
+distinct = "service"
+threshold = 2
+window_seconds = 300
+
+[[rules]]
+id = "repeated-request"
+description = "Same path requested repeatedly"
+severity = "low"
+event = "http.request"
+group_by = "path"
+threshold = 15
+window_seconds = 60
+
+[[rules]]
+id = "sensitive-path"
+description = "Probe for a commonly exploited path"
+severity = "high"
+event = "http.request"
+field = "path"
+contains = ["/.env", "/.git/", "/wp-login.php", "/phpmyadmin", "/cgi-bin/", "../"]
+threshold = 1
+window_seconds = 300
+
+[[rules]]
+id = "protocol-anomaly"
+description = "Repeated malformed or abandoned requests"
+severity = "low"
+event = "protocol.error"
+threshold = 5
+window_seconds = 300
+
+[[rules]]
+id = "long-session"
+description = "Unusually long session"
+severity = "low"
+event = "connection.closed"
+field = "duration_seconds"
+minimum = 15
+threshold = 1
+window_seconds = 300

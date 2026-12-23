@@ -50,8 +50,8 @@ lurewell/
 │   ├── core/            config *, events *, spool *, limits *
 │   ├── emulators/       ssh *, http *
 │   ├── sensor.py        *
-│   ├── detection/       4: engine, rules, rules.yaml
-│   ├── ingest/          4: spool reader, normaliser
+│   ├── detection/       *: engine, rules, rules.toml
+│   ├── ingest/          *: spool reader, normaliser
 │   ├── db/              5: models, repository, retention, migrations/
 │   ├── api/             5: app, routes, schemas
 │   ├── auth/            6: passwords, sessions, rbac, audit

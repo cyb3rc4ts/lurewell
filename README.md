@@ -2,7 +2,7 @@
 
 A modular, low-interaction honeypot platform.
 
-> **Pre-release.** Only the sensor works today. There is no database, detection engine,
+> **Pre-release.** The sensor and the detection ingester work today. There is no database,
 > dashboard or container deployment yet. Do not expose it to the internet until host egress
 > filtering and isolation are in place.
 
@@ -12,6 +12,7 @@ A modular, low-interaction honeypot platform.
 - HTTP/HTTPS emulator with a decoy login page
 - Connection limits, timeouts and a size-capped JSON Lines event spool
 - Passwords are never written to events
+- Ingester with strict validation, configurable detection rules and archive retention
 
 ## Quick start (local)
 
@@ -30,6 +31,17 @@ In another terminal:
 
 Settings are environment variables, listed in [.env.example](.env.example).
 
+## Detection
+
+With the sensor running, start the ingester from the same directory:
+
+    lurewell-ingest            # or: lurewell-ingest --once
+
+Alerts are written to `var/alerts/alerts.jsonl`. The default rules are in
+[rules.toml](src/lurewell/detection/rules.toml); set `HP_RULES_FILE` to use your own.
+Detection state is held in memory and restarts empty. After a crash, a batch may be
+processed twice.
+
 ## Checks
 
     ruff check . && ruff format --check . && mypy && pytest
@@ -41,7 +53,7 @@ Settings are environment variables, listed in [.env.example](.env.example).
 
 ## Roadmap
 
-Detection and ingestion, database and API, dashboard and authentication, hardening,
+Database and API, dashboard and authentication, hardening,
 extended tests, Docker deployment, full documentation.
 
 ## License

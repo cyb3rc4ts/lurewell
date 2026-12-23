@@ -15,13 +15,14 @@ honeypot and attack it; malicious insiders with a low-privilege dashboard role.
 | Stored XSS via attacker data | Template auto-escaping, strict CSP | Phase 6 |
 | SQL injection | Bound parameters only | Phase 5 |
 | Credential retention | Passwords never written; optional keyed fingerprint, off by default | Done |
-| Forged events from a compromised sensor | Strict schema validation on ingest | Phase 4 |
+| Forged events from a compromised sensor | Strict schema validation on ingest; plausible forgeries still pass | Done |
 | Operator account takeover | Argon2id, rate limiting, CSRF, audit log, no public bind | Phase 6 |
 | Container escape | Non-root, read-only root, no capabilities, seccomp | Phase 9 |
 | Vulnerable dependency | Pins and `pip-audit` in CI | Done |
 
 ## Residual risks
 
+- Many source addresses can push detection state out of its bounded memory.
 - AsyncSSH and the Python runtime parse hostile input; a flaw there could expose the sensor.
 - A skilled attacker can fingerprint the emulation.
 - Usernames, paths and user agents may contain personal data or mistyped secrets.

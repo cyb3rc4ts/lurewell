@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lurewell"
-version = "0.1.0.dev0"
+version = "0.2.0.dev0"
 description = "A modular, low-interaction honeypot platform"
 readme = "README.md"
 license = "MIT"
@@ -16,12 +16,13 @@ dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.8", "mypy==2.5.0"]
 
 [project.scripts]
 lurewell-sensor = "lurewell.sensor:main"
+lurewell-ingest = "lurewell.ingest.service:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-lurewell = ["py.typed"]
+lurewell = ["py.typed", "detection/rules.toml"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
