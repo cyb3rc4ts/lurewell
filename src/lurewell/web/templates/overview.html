@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "macros.html" import events_table, alerts_table %}{% block body %}
+<h1>Overview</h1>
+<section class="cards">
+  <div><b>{{ stats.total_connections }}</b> connections</div>
+  <div><b>{{ stats.total_events }}</b> events</div>
+  {% for level in ["high", "medium", "low"] %}<div class="{{ level }}"><b>{{ stats.severities.get(level, 0) }}</b> {{ level }} alerts</div>{% endfor %}
+</section>
+<h2>Connections, last 24 hours (UTC)</h2>
+<svg class="chart" viewBox="0 0 480 110" role="img" aria-label="Connections per hour">
+  {% for point in stats.timeline %}{% set height = (point.connections / peak * 90) | round(1) %}
+  <rect x="{{ loop.index0 * 20 + 2 }}" y="{{ 92 - height }}" width="16" height="{{ height }}"><title>{{ point.hour[11:16] }}: {{ point.connections }}</title></rect>
+  {% if loop.index0 % 4 == 0 %}<text x="{{ loop.index0 * 20 + 2 }}" y="106">{{ point.hour[11:16] }}</text>{% endif %}
+  {% endfor %}
+  <text x="0" y="8">max {{ peak }}</text>
+</svg>
+<h2>Services</h2>
+<table>{% for name, count in stats.services.items() %}<tr><td>{{ name }}</td><td>{{ count }}</td></tr>{% else %}<tr><td>No connections yet.</td></tr>{% endfor %}</table>
+<h2>Latest alerts</h2>
+{{ alerts_table(alerts, user) }}
+<h2>Recent events</h2>
+{{ events_table(recent) }}
+{% endblock %}

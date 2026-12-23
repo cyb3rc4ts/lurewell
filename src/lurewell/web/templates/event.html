@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Event {{ row.id }}</h1>
+<div class="scroll"><table>
+{% for name in ["timestamp", "type", "service", "source_ip", "source_port", "session_id", "event_id"] %}<tr><th>{{ name }}</th><td>{{ row[name] if row[name] is defined else "" }}</td></tr>{% endfor %}
+{% for key, value in row.details.items() %}<tr><th>{{ key }}</th><td>{{ value }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

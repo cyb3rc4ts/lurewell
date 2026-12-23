@@ -29,8 +29,8 @@ events to a volume; the ingester treats those lines as hostile input.
 | HTTP emulator | Small `asyncio` parser | Full control of limits and banners; no web framework exposed to attackers. |
 | Sensor to storage | File spool | No outbound connection, survives database outages, bounded disk use. |
 | Detection | In the ingester | Sees all sensors; a compromised sensor cannot alter rules. |
-| Storage | SQLAlchemy 2 async, Alembic, PostgreSQL | SQLite only for unit tests. |
-| Dashboard | Jinja2 and a little vanilla JavaScript | No Node build chain; strict Content-Security-Policy. |
+| Storage | SQLAlchemy 2, Alembic, PostgreSQL | Synchronous: API handlers run in a thread pool and the ingester is one loop. SQLite for tests and local trials. |
+| Dashboard | Jinja2, inline SVG, no JavaScript | No build chain; strict Content-Security-Policy. |
 | Passwords of operators | Argon2id | Memory-hard. |
 | Sessions | Server-side, `HttpOnly`, `Secure`, `SameSite=Strict`, CSRF token | Revocable. |
 | Roles | `viewer`, `analyst`, `admin` | Least privilege; all changes audited. |
@@ -52,10 +52,8 @@ lurewell/
 │   ├── sensor.py        *
 │   ├── detection/       *: engine, rules, rules.toml
 │   ├── ingest/          *: spool reader, normaliser
-│   ├── db/              5: models, repository, retention, migrations/
-│   ├── api/             5: app, routes, schemas
-│   ├── auth/            6: passwords, sessions, rbac, audit
-│   └── dashboard/       6: routes, templates/, static/
+│   ├── db/              *: models, repository, migrations/
+│   └── web/             *: app, api, dashboard, auth, templates/, static/
 ├── tests/               *  (unit, integration from 5)
 ├── deploy/              9: firewall rules, hardening profiles
 ├── docs/                architecture *, threat-model *; operations, API, privacy 10

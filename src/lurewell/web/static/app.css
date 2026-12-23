@@ -1,0 +1,20 @@
+:root { color-scheme: light dark; --line: #8884; --accent: #2a7de1; }
+body { font: 15px/1.5 system-ui, sans-serif; margin: 0; }
+header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+nav { display: flex; flex-wrap: wrap; gap: .8rem; flex: 1; }
+main { max-width: 70rem; margin: auto; padding: 1rem; }
+a { color: var(--accent); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.cards { display: flex; flex-wrap: wrap; gap: .8rem; }
+.cards div { border: 1px solid var(--line); border-radius: .4rem; padding: .6rem 1rem; }
+.cards b { display: block; font-size: 1.6rem; }
+.chart { width: 100%; max-width: 48rem; fill: var(--accent); }
+.chart text { font-size: 8px; fill: currentColor; }
+.stack { display: grid; gap: .7rem; max-width: 34rem; }
+.stack label:not(.check), .filters label { display: grid; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-bottom: 1rem; }
+input, select, button { font: inherit; padding: .3rem .5rem; }
+.high { color: #d33; } .medium { color: #c70; } .low { color: var(--accent); }
+.error { border: 1px solid #d33; color: #d33; padding: .5rem; }

@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<h1>Users</h1>
+<div class="scroll"><table><tr><th>Username</th><th>Role and status</th></tr>
+{% for row in rows %}<tr><td>{{ row.username }}</td><td>
+{% if row.id == user.user_id %}{{ row.role }} (you){% else %}
+<form method="post" action="/users/{{ row.id }}"><input type="hidden" name="csrf" value="{{ user.csrf }}">
+<select name="role">{% for r in roles %}<option {% if r == row.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+<label class="check"><input type="checkbox" name="active" value="true" {% if row.active %}checked{% endif %}> active</label> <button>Update</button></form>
+{% endif %}</td></tr>{% endfor %}
+</table></div>
+<h2>New user</h2>
+<form method="post" action="/users" class="stack"><input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label>Username <input name="username" required></label>
+  <label>Password (12 characters minimum) <input type="password" name="password" minlength="12" required autocomplete="new-password"></label>
+  <label>Role <select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+  <button>Create</button>
+</form>
+{% endblock %}

@@ -1,6 +1,7 @@
 """Validate spool lines. The sensor may be compromised, so nothing is trusted."""
 
 from ipaddress import ip_address
+from math import isfinite
 
 from ..core.events import Event, clean
 
@@ -15,11 +16,13 @@ def parse_line(line: bytes) -> Event | None:
         return None
     try:
         event = Event.model_validate_json(line)
-        address = str(ip_address(event.source_ip))
+        address = str(ip_address(event.source_ip.split("%")[0]))
     except ValueError:  # includes pydantic.ValidationError
         return None
     if (
         event.timestamp.tzinfo is None
+        or not 2000 <= event.timestamp.year < 2100
+        or any(isinstance(v, float) and not isfinite(v) for v in event.details.values())
         or len(event.details) > MAX_DETAILS
         or not 0 <= event.source_port <= 65535
     ):

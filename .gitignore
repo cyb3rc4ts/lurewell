@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 .env
 var/
+*.db
+*.dump
 *.pem
 *_host_key
 .pytest_cache/

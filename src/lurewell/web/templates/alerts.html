@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "macros.html" import alerts_table %}{% block body %}
+<h1>Alerts</h1>
+<p>Severity: <a href="/alerts">all</a> <a href="?severity=high">high</a> <a href="?severity=medium">medium</a> <a href="?severity=low">low</a></p>
+{{ alerts_table(rows, user) }}
+<p>{% if number > 1 %}<a href="?severity={{ severity | urlencode }}&number={{ number - 1 }}">Previous</a>{% endif %} Page {{ number }} {% if more %}<a href="?severity={{ severity | urlencode }}&number={{ number + 1 }}">Next</a>{% endif %}</p>
+{% endblock %}

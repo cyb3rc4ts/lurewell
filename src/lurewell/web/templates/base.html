@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Lurewell{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+{% if user %}
+<header>
+  <strong>Lurewell</strong>
+  <nav>
+    <a href="/">Overview</a> <a href="/events">Events</a> <a href="/alerts">Alerts</a>
+    {% if user.can("admin") %}<a href="/settings">Settings</a> <a href="/users">Users</a> <a href="/audit">Audit</a>{% endif %}
+    <a href="/account">{{ user.username }} ({{ user.role }})</a>
+  </nav>
+  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ user.csrf }}"><button>Sign out</button></form>
+</header>
+{% endif %}
+<main>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

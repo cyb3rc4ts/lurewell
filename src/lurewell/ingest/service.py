@@ -4,12 +4,16 @@ import argparse
 import logging
 import signal
 import threading
+import time
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.exc import SQLAlchemyError
 
 from ..core.events import Event
+from ..db import repository
+from ..db.database import SessionFactory, make_sessions
 from ..detection.engine import Alert, DetectionEngine
 from ..detection.rules import load_rules
 from .reader import SpoolReader
@@ -25,6 +29,8 @@ class IngestSettings(BaseSettings):
     ingest_interval: float = Field(2.0, gt=0, le=3600)
     archive_max_files: int = Field(100, ge=1)
     alerts_max_bytes: int = Field(10_000_000, ge=1_000)
+    database_url: SecretStr | None = None
+    retention_days: int = Field(30, ge=1, le=3650)
 
 
 class AlertWriter:
@@ -50,12 +56,24 @@ class AlertWriter:
                 )
 
 
-def build_reader(settings: IngestSettings) -> SpoolReader:
+def open_database(settings: IngestSettings) -> SessionFactory | None:
+    url = settings.database_url
+    return make_sessions(url.get_secret_value()) if url else None
+
+
+def build_reader(settings: IngestSettings, sessions: SessionFactory | None = None) -> SpoolReader:
     engine = DetectionEngine(load_rules(settings.rules_file))
     writer = AlertWriter(settings.data_dir / "alerts" / "alerts.jsonl", settings.alerts_max_bytes)
 
     def handle(events: list[Event]) -> None:
-        writer.write([alert for event in events for alert in engine.process(event)])
+        alerts = [alert for event in events for alert in engine.process(event)]
+        if sessions:
+            with sessions.begin() as db:
+                disabled = set(repository.get_setting(db, "disabled_rules", []))
+                alerts = [a for a in alerts if a.rule_id not in disabled]
+                repository.add_events(db, events)
+                repository.add_alerts(db, alerts)
+        writer.write(alerts)
 
     return SpoolReader(
         settings.data_dir / "spool",
@@ -74,14 +92,28 @@ def main(argv: list[str] | None = None) -> None:
         level=logging.INFO, format="time=%(asctime)s level=%(levelname)s %(message)s"
     )
     settings = IngestSettings()
-    reader = build_reader(settings)
+    sessions = open_database(settings)
+    reader = build_reader(settings, sessions)
     stop = threading.Event()
     if not args.once:
         for signum in (signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, lambda *_: stop.set())
+    next_purge = 0.0
     while True:
-        count = reader.run_once()
-        if count:
-            log.info("ingested events=%d rejected_total=%d", count, reader.rejected)
+        try:
+            count = reader.run_once()
+            if sessions and time.monotonic() >= next_purge:
+                with sessions.begin() as db:
+                    days = repository.get_setting(db, "retention_days", settings.retention_days)
+                    repository.purge(db, days)
+                next_purge = time.monotonic() + 3600
+            if count:
+                log.info("ingested events=%d rejected_total=%d", count, reader.rejected)
+        except SQLAlchemyError as error:
+            if args.once:
+                raise
+            # Offsets were not advanced. Start detection afresh and replay the batch.
+            log.error("database_unavailable error=%s", type(error).__name__)
+            reader = build_reader(settings, sessions)
         if args.once or stop.wait(settings.ingest_interval):
             return

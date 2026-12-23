@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0.dev0
+
+- Added database storage, migrations, retention, REST API, dashboard and authentication.
+- The ingester now needs the `server` extra: `pip install -e ".[server]"`.
+
 ## 0.2.0.dev0
 
 - Added the `lurewell-ingest` command, detection rules and archive retention.

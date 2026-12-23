@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>Settings</h1>
+<form method="post" class="stack">
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label>Retention (days) <input type="number" name="retention_days" min="1" max="3650" value="{{ days }}" required></label>
+  <fieldset><legend>Enabled detection rules</legend>
+  {% for r in rules %}<label class="check"><input type="checkbox" name="enabled" value="{{ r.id }}" {% if r.id not in disabled %}checked{% endif %}> {{ r.id }}: {{ r.description }} ({{ r.threshold }} in {{ r.window_seconds | int }} s, {{ r.severity }})</label>{% endfor %}
+  </fieldset>
+  <button>Save</button>
+</form>
+<p>Thresholds are edited in the rules file. Lowering the retention period deletes older data at the next hourly purge.</p>
+{% endblock %}

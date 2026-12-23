@@ -1,0 +1,19 @@
+{% macro events_table(rows) %}
+<div class="scroll"><table>
+<tr><th>Time (UTC)</th><th>Type</th><th>Service</th><th>Source</th><th></th></tr>
+{% for e in rows %}
+<tr><td>{{ e.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}</td><td>{{ e.type }}</td><td>{{ e.service }}</td><td>{{ e.source_ip }}</td><td><a href="/events/{{ e.id }}">Details</a></td></tr>
+{% else %}<tr><td colspan="5">No events.</td></tr>
+{% endfor %}
+</table></div>
+{% endmacro %}
+{% macro alerts_table(rows, user) %}
+<div class="scroll"><table>
+<tr><th>Time (UTC)</th><th>Severity</th><th>Detection</th><th>Source</th><th>Acknowledged</th></tr>
+{% for a in rows %}
+<tr><td>{{ a.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}</td><td class="{{ a.severity }}">{{ a.severity }}</td><td>{{ a.description }}</td><td>{{ a.source }}</td>
+<td>{% if a.acknowledged_by %}{{ a.acknowledged_by }}{% elif user.can("analyst") %}<form method="post" action="/alerts/{{ a.id }}/ack"><input type="hidden" name="csrf" value="{{ user.csrf }}"><button>Acknowledge</button></form>{% else %}No{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">No alerts.</td></tr>
+{% endfor %}
+</table></div>
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "macros.html" import events_table %}{% block body %}
+<h1>Events</h1>
+<form method="get" class="filters">
+  <label>Search <input name="q" value="{{ form.q }}" maxlength="100"></label>
+  <label>Type <input name="type" value="{{ form.type }}" placeholder="auth.attempt"></label>
+  <label>Service <input name="service" value="{{ form.service }}" placeholder="ssh"></label>
+  <label>Source IP <input name="source" value="{{ form.source }}"></label>
+  <label>Since (UTC) <input type="datetime-local" name="since" value="{{ form.since }}"></label>
+  <label>Until (UTC) <input type="datetime-local" name="until" value="{{ form.until }}"></label>
+  <button>Filter</button>
+</form>
+{{ events_table(rows) }}
+<p>{% if number > 1 %}<a href="?{{ query }}&number={{ number - 1 }}">Previous</a>{% endif %} Page {{ number }} {% if more %}<a href="?{{ query }}&number={{ number + 1 }}">Next</a>{% endif %}</p>
+{% endblock %}

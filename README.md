@@ -2,8 +2,8 @@
 
 A modular, low-interaction honeypot platform.
 
-> **Pre-release.** The sensor and the detection ingester work today. There is no database,
-> dashboard or container deployment yet. Do not expose it to the internet until host egress
+> **Pre-release.** Sensor, detection, database, API and dashboard work today. There is no
+> container deployment or network hardening yet. Do not expose it to the internet until host egress
 > filtering and isolation are in place.
 
 ## What works
@@ -13,6 +13,8 @@ A modular, low-interaction honeypot platform.
 - Connection limits, timeouts and a size-capped JSON Lines event spool
 - Passwords are never written to events
 - Ingester with strict validation, configurable detection rules and archive retention
+- PostgreSQL storage with migrations and retention
+- REST API and dashboard with roles, CSRF protection and audit log
 
 ## Quick start (local)
 
@@ -42,6 +44,20 @@ Alerts are written to `var/alerts/alerts.jsonl`. The default rules are in
 Detection state is held in memory and restarts empty. After a crash, a batch may be
 processed twice.
 
+## Database and dashboard
+
+This quick local trial uses SQLite; use PostgreSQL in production
+(see [operations](docs/operations.md)). Run these in the project directory:
+
+    export HP_DATABASE_URL=sqlite:///lurewell.db HP_COOKIE_SECURE=false
+    lurewell-admin init-db
+    lurewell-admin create-user admin --role admin
+    lurewell-web                 # http://127.0.0.1:8000
+
+Run `lurewell-ingest` in a second terminal with the same `HP_DATABASE_URL`.
+
+In Git Bash on Windows the password prompt can hang: prefix the command with `winpty`.
+
 ## Checks
 
     ruff check . && ruff format --check . && mypy && pytest
@@ -50,11 +66,12 @@ processed twice.
 
 - [Architecture and repository tree](docs/architecture.md)
 - [Threat model](docs/threat-model.md)
+- [Operations: PostgreSQL, backup, retention](docs/operations.md)
+- [API](docs/api.md)
 
 ## Roadmap
 
-Database and API, dashboard and authentication, hardening,
-extended tests, Docker deployment, full documentation.
+Hardening, extended tests, Docker deployment, full documentation.
 
 ## License
 

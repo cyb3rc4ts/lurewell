@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lurewell"
-version = "0.2.0.dev0"
+version = "0.3.0.dev0"
 description = "A modular, low-interaction honeypot platform"
 readme = "README.md"
 license = "MIT"
@@ -12,17 +12,29 @@ requires-python = ">=3.12"
 dependencies = ["asyncssh==2.25.0", "pydantic==2.14.4", "pydantic-settings==2.16.4"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.8", "mypy==2.5.0"]
+server = [
+  "alembic==1.20.1",
+  "argon2-cffi==25.1.0",
+  "fastapi==0.168.4",
+  "jinja2==3.1.6",
+  "psycopg[binary]==3.3.11",
+  "python-multipart==0.0.37",
+  "sqlalchemy==2.1.10",
+  "uvicorn==0.58.0",
+]
+dev = ["lurewell[server]", "httpx==0.29.0", "pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.8", "mypy==2.5.0"]
 
 [project.scripts]
 lurewell-sensor = "lurewell.sensor:main"
 lurewell-ingest = "lurewell.ingest.service:main"
+lurewell-web = "lurewell.web.app:main"
+lurewell-admin = "lurewell.web.admin:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-lurewell = ["py.typed", "detection/rules.toml"]
+lurewell = ["py.typed", "detection/rules.toml", "web/templates/*.html", "web/static/*.css"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

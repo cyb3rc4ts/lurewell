@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Change password</h1>
+<form method="post" class="stack"><input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label>Current password <input type="password" name="current" required autocomplete="current-password"></label>
+  <label>New password <input type="password" name="new" minlength="12" required autocomplete="new-password"></label>
+  <button>Change and sign out everywhere</button>
+</form>
+{% endblock %}
