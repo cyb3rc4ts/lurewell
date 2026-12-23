@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lurewell"
+version = "0.1.0.dev0"
+description = "A modular, low-interaction honeypot platform"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["asyncssh==2.25.0", "pydantic==2.14.4", "pydantic-settings==2.16.4"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.8", "mypy==2.5.0"]
+
+[project.scripts]
+lurewell-sensor = "lurewell.sensor:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lurewell = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+strict = true
+python_version = "3.12"
+packages = ["lurewell"]
